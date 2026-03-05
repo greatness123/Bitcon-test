@@ -71,10 +71,99 @@ All results are printed to the terminal in a formatted report:
 ============================================================
        BINCOM ICT — DRESS COLOUR ANALYSIS
 ============================================================
-...
+
+Total colour entries : 95
+Unique colours found : ['ARSH', 'BLACK', 'BLEW', 'BLUE', 'BROWN', 'CREAM', 'GREEN', 'ORANGE', 'PINK', 'RED', 'WHITE', 'YELLOW']
+
+Frequency table:
+  BLUE         30
+  WHITE        16
+  GREEN        10
+  ORANGE       9
+  RED          9
+  BROWN        6
+  YELLOW       5
+  PINK         5
+  CREAM        2
+  ARSH         1
+  BLEW         1
+  BLACK        1
+
+────────────────────────────────────────────────────────────
+1. MEAN COLOUR
+   Mean frequency : 7.92
+   Colour closest to mean frequency : ORANGE  (freq=9)
+
+─
+───────────────────────────────────────────────────────────
+2. MOST WORN COLOUR (MODE)
+   BLUE  —  worn 30 times
+
+─
+───────────────────────────────────────────────────────────
+3. MEDIAN COLOUR
+   Sorted list length : 95
+   Median index       : 47
+   Median colour      : GREEN
+
+─
+───────────────────────────────────────────────────────────
+4. BONUS — VARIANCE OF COLOUR FREQUENCIES
+   Variance : 68.9924
+
+─
+───────────────────────────────────────────────────────────
+5. BONUS — PROBABILITY OF PICKING RED AT RANDOM
+   RED appears 9 times out of 95
+   P(RED) = 9/95 = 0.0947  (9.47%)
+
+─
+───────────────────────────────────────────────────────────
+6. SAVE COLOURS & FREQUENCIES TO POSTGRESQL
+   ⚠️  PostgreSQL connection skipped: connection to server at "localhost" (::1), port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+
+       Update DB_CONFIG credentials to enable this feature.
+
+─
+───────────────────────────────────────────────────────────
+7. BONUS — RECURSIVE BINARY SEARCH
+   Sorted list : [4, 7, 13, 19, 25, 31, 38, 45, 56, 72, 89]
+   Search  25 → found at index 4
+   Search   7 → found at index 1
+   Search 100 → not found in list
+
+─
+───────────────────────────────────────────────────────────
+8. RANDOM 4-DIGIT BINARY → BASE 10  (5 samples)
+   Binary: 1110  →  Decimal: 14
+   Binary: 1010  →  Decimal: 10
+   Binary: 0011  →  Decimal: 3
+   Binary: 1110  →  Decimal: 14
+   Binary: 1010  →  Decimal: 10
+
+─
+───────────────────────────────────────────────────────────
+9. SUM OF FIRST 50 FIBONACCI NUMBERS
+   First 10 : [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+   Last  10 : [102334155, 165580141, 267914296, 433494437, 701408733, 1134903170, 1836311903, 2971215073, 4807526976, 7778742049]
+   SUM of first 50 Fibonacci numbers = 20365011073
+
+─
+───────────────────────────────────────────────────────────
+BONUS — TRIPLE-ONE SEQUENCE RULE
+   Input    : 0101101011101011011101101000111
+   Output   : 0000000000100000000100000000001
+   Expected : 0000000000100000000100000000001
+   Match    : ✅ YES
+
 ============================================================
                   END OF ANALYSIS
 ============================================================
+
+
 ```
 
 ## Notes
