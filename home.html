@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Home — BINCOM Election Results</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 0 20px;
+      background: #f5f5f5;
+    }
+    h1 { color: #2c7a4b; border-bottom: 3px solid #2c7a4b; padding-bottom: 10px; }
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+      text-decoration: none;
+      display: block;
+      color: #333;
+      border-left: 5px solid #2c7a4b;
+    }
+    .card:hover { background: #f0fff5; }
+    .card h2 { margin-top: 0; color: #2c7a4b; }
+    .card p { color: #666; margin-bottom: 0; }
+    .badge {
+      display: inline-block;
+      background: #2c7a4b;
+      color: white;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🗳️ BINCOM 2011 Election Results</h1>
+  <p style="color:#666;">Delta State — Select a page below to get started.</p>
+
+  <a href="/polling-unit" class="card">
+    <span class="badge">Question 1</span>
+    <h2>Polling Unit Results</h2>
+    <p>View results for any single polling unit. Select by LGA → Ward → Polling Unit.</p>
+  </a>
+
+  <a href="/lga-results" class="card">
+    <span class="badge">Question 2</span>
+    <h2>LGA Summed Results</h2>
+    <p>See total votes summed from all polling units under a Local Government Area.</p>
+  </a>
+
+  <a href="/add-result" class="card">
+    <span class="badge">Question 3</span>
+    <h2>Add New Result</h2>
+    <p>Enter and save results for all parties at a new polling unit.</p>
+  </a>
+
+</body>
+</html>

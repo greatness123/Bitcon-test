@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}LGA Summed Results{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <span class="badge">Question 2</span>
+  <h1>LGA Summed Results</h1>
+  <p>Select a Local Government to see the total votes summed from all polling units under it.</p>
+</div>
+
+<!-- LGA SELECTOR -->
+<div class="card">
+  <div class="card-title">Select Local Government Area</div>
+  <form method="POST" action="/lga-results">
+    <div style="display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap;">
+      <div class="form-group" style="margin:0;flex:1;min-width:220px;">
+        <label for="lga_id">Local Government (LGA)</label>
+        <select name="lga_id" id="lga_id">
+          <option value="">-- Select an LGA --</option>
+          {% for lga in lgas %}
+            <option value="{{ lga.lga_id }}" {% if selected_lga == lga.lga_id|string %}selected{% endif %}>
+              {{ lga.lga_name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="margin-bottom:1.2rem">
+        <button type="submit" class="btn btn-primary">Calculate Totals →</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- RESULTS -->
+{% if summed_results %}
+  {% set grand_total = summed_results | sum(attribute='total_score') %}
+
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="label">Local Government</div>
+      <div class="value" style="font-size:1rem;color:white;margin-top:0.4rem;">{{ lga_name }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Polling Units Counted</div>
+      <div class="value">{{ polling_unit_count }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Total Votes (All PUs)</div>
+      <div class="value">{{ "{:,}".format(grand_total) }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Leading Party</div>
+      <div class="value" style="font-size:1.2rem;">{{ summed_results[0].party_abbreviation }}</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Summed Votes by Party — {{ lga_name }} LGA</div>
+    <p style="font-size:0.8rem;color:var(--muted);margin-bottom:1.2rem;">
+      ⚠️ These totals are computed by summing all polling unit results. NOT from the announced LGA results table.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Party</th>
+          <th>Total Votes</th>
+          <th style="width:35%">Visual Share</th>
+          <th>%</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in summed_results %}
+          {% set pct = (row.total_score / grand_total * 100) if grand_total > 0 else 0 %}
+          <tr>
+            <td style="color:var(--muted);font-size:0.85rem;">{{ loop.index }}</td>
+            <td><span class="party-badge">{{ row.party_abbreviation }}</span></td>
+            <td class="score">{{ "{:,}".format(row.total_score) }}</td>
+            <td>
+              <div class="score-bar-wrap">
+                <div class="score-bar">
+                  <div class="score-bar-fill" style="width: {{ pct }}%; {% if loop.first %}background:var(--accent){% endif %}"></div>
+                </div>
+              </div>
+            </td>
+            <td style="color:var(--muted);font-size:0.85rem;">{{ "%.1f"|format(pct) }}%</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card" style="background:#f0f7f4;border-color:var(--green);">
+    <div class="card-title">💡 What to do next</div>
+    <p style="font-size:0.875rem;color:var(--muted);">
+      Compare the totals above with the <strong>announced LGA results</strong> table 
+      (<code>announced_lga_results</code> in the database) to verify if the polling unit 
+      results match what was officially declared at the LGA collation centre.
+    </p>
+  </div>
+
+{% elif selected_lga %}
+  <div class="card">
+    <div class="empty-state">
+      <div class="icon">📭</div>
+      <p>No polling unit results found for this LGA.</p>
+    </div>
+  </div>
+{% else %}
+  <div class="card">
+    <div class="empty-state">
+      <div class="icon">☝️</div>
+      <p>Select an LGA above to see summed results from all polling units under it.</p>
+    </div>
+  </div>
+{% endif %}
+
+{% endblock %}

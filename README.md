@@ -1,172 +1,108 @@
-# Bincom Python Developer Test
+# BINCOM 2011 Election Results System
+## Setup & Run Guide (For Beginners)
 
-A complete solution to the Bincom ICT Python developer assessment. The script analyses weekly dress colour data across five days and demonstrates several programming concepts.
+---
 
-## Requirements
+## What You're Building
+A Python web app with 3 pages:
+- **Page 1**: View results for any single polling unit
+- **Page 2**: See total summed votes across all polling units in an LGA
+- **Page 3**: Add new results for a polling unit
 
-- Python 3.10+
-- `psycopg2-binary` (only needed for the PostgreSQL section)
+---
 
-```bash
-pip install psycopg2-binary
+## Step-by-Step Setup
+
+### Step 1: Install Python
+Download Python from https://python.org (get version 3.8+)
+
+### Step 2: Install Required Libraries
+Open your terminal / command prompt and run:
+```
+pip install flask mysql-connector-python
 ```
 
-## Usage
-
-```bash
-python bincom_test.py
+### Step 3: Set Up MySQL
+1. Install MySQL from https://dev.mysql.com/downloads/
+2. Open MySQL and create the database:
+```sql
+CREATE DATABASE bincom_test;
 ```
+3. Import the provided SQL file:
+```
+mysql -u root -p bincom_test < bincom_test.sql
+```
+Enter your MySQL password when prompted.
 
-## What It Does
-
-The script loads a hardcoded dataset of dress colours recorded Monday–Friday and performs the following tasks:
-
-### 1. Mean Colour
-Computes the mean of all colour frequencies, then identifies the colour whose frequency is closest to that mean.
-
-### 2. Most Worn Colour (Mode)
-Finds the colour that appears most frequently across the entire week.
-
-### 3. Median Colour
-Sorts all colour entries alphabetically and returns the middle element.
-
-### 4. Variance of Colour Frequencies
-Calculates the statistical variance across the frequency counts of all colours.
-
-### 5. Probability of RED
-Computes the probability that a randomly selected colour entry is RED — expressed as a fraction and percentage.
-
-### 6. Save to PostgreSQL
-Saves each colour and its frequency to a `colour_frequency` table in a PostgreSQL database. Update the `DB_CONFIG` dictionary with your credentials before running.
-
+### Step 4: Configure Your Database Password
+Open `app.py` and find this section near the top:
 ```python
 DB_CONFIG = {
-    "host":     "localhost",
-    "port":     5432,
-    "dbname":   "bincom_db",
-    "user":     "postgres",
-    "password": "your_password",
+    "host": "localhost",
+    "user": "root",         # ← Your MySQL username
+    "password": "",         # ← Your MySQL password here
+    "database": "bincom_test"
 }
 ```
+Change `password` to your MySQL password.
 
-The table is created automatically if it does not exist. Duplicate entries are handled with an `ON CONFLICT … DO UPDATE` upsert.
-
-### 7. Recursive Binary Search
-Implements a recursive binary search algorithm and demonstrates it on a sorted list with three test targets (found, found, and not found).
-
-### 8. Random 4-Digit Binary → Decimal
-Generates five random 4-digit binary strings and converts each to its base-10 decimal equivalent.
-
-### 9. Sum of First 50 Fibonacci Numbers
-Computes and prints the first 50 Fibonacci numbers along with their total sum.
-
-### Bonus — Triple-One Sequence Rule
-Applies a custom rule to a binary string: every third consecutive `1` in a run produces a `1` in the output at that position; all other positions output `0`.
-
-## Output
-
-All results are printed to the terminal in a formatted report:
-
+### Step 5: Run the App
+In your terminal, navigate to this project folder and run:
 ```
-============================================================
-       BINCOM ICT — DRESS COLOUR ANALYSIS
-============================================================
-
-Total colour entries : 95
-Unique colours found : ['ARSH', 'BLACK', 'BLEW', 'BLUE', 'BROWN', 'CREAM', 'GREEN', 'ORANGE', 'PINK', 'RED', 'WHITE', 'YELLOW']
-
-Frequency table:
-  BLUE         30
-  WHITE        16
-  GREEN        10
-  ORANGE       9
-  RED          9
-  BROWN        6
-  YELLOW       5
-  PINK         5
-  CREAM        2
-  ARSH         1
-  BLEW         1
-  BLACK        1
-
-────────────────────────────────────────────────────────────
-1. MEAN COLOUR
-   Mean frequency : 7.92
-   Colour closest to mean frequency : ORANGE  (freq=9)
-
-─
-───────────────────────────────────────────────────────────
-2. MOST WORN COLOUR (MODE)
-   BLUE  —  worn 30 times
-
-─
-───────────────────────────────────────────────────────────
-3. MEDIAN COLOUR
-   Sorted list length : 95
-   Median index       : 47
-   Median colour      : GREEN
-
-─
-───────────────────────────────────────────────────────────
-4. BONUS — VARIANCE OF COLOUR FREQUENCIES
-   Variance : 68.9924
-
-─
-───────────────────────────────────────────────────────────
-5. BONUS — PROBABILITY OF PICKING RED AT RANDOM
-   RED appears 9 times out of 95
-   P(RED) = 9/95 = 0.0947  (9.47%)
-
-─
-───────────────────────────────────────────────────────────
-6. SAVE COLOURS & FREQUENCIES TO POSTGRESQL
-   ⚠️  PostgreSQL connection skipped: connection to server at "localhost" (::1), port 5432 failed: Connection refused
-	Is the server running on that host and accepting TCP/IP connections?
-connection to server at "localhost" (127.0.0.1), port 5432 failed: Connection refused
-	Is the server running on that host and accepting TCP/IP connections?
-
-       Update DB_CONFIG credentials to enable this feature.
-
-─
-───────────────────────────────────────────────────────────
-7. BONUS — RECURSIVE BINARY SEARCH
-   Sorted list : [4, 7, 13, 19, 25, 31, 38, 45, 56, 72, 89]
-   Search  25 → found at index 4
-   Search   7 → found at index 1
-   Search 100 → not found in list
-
-─
-───────────────────────────────────────────────────────────
-8. RANDOM 4-DIGIT BINARY → BASE 10  (5 samples)
-   Binary: 1110  →  Decimal: 14
-   Binary: 1010  →  Decimal: 10
-   Binary: 0011  →  Decimal: 3
-   Binary: 1110  →  Decimal: 14
-   Binary: 1010  →  Decimal: 10
-
-─
-───────────────────────────────────────────────────────────
-9. SUM OF FIRST 50 FIBONACCI NUMBERS
-   First 10 : [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
-   Last  10 : [102334155, 165580141, 267914296, 433494437, 701408733, 1134903170, 1836311903, 2971215073, 4807526976, 7778742049]
-   SUM of first 50 Fibonacci numbers = 20365011073
-
-─
-───────────────────────────────────────────────────────────
-BONUS — TRIPLE-ONE SEQUENCE RULE
-   Input    : 0101101011101011011101101000111
-   Output   : 0000000000100000000100000000001
-   Expected : 0000000000100000000100000000001
-   Match    : ✅ YES
-
-============================================================
-                  END OF ANALYSIS
-============================================================
-
-
+python app.py
 ```
 
-## Notes
+### Step 6: Open in Browser
+Go to: **http://127.0.0.1:5000**
 
-- Colour entries are normalised to uppercase and stripped of whitespace before processing.
-- The PostgreSQL section gracefully skips if `psycopg2` is not installed or the database is unreachable, printing a warning instead of raising an error.
+---
+
+## Project File Structure
+```
+election_project/
+├── app.py                    ← Main Python file (all routes/logic)
+└── templates/
+    ├── base.html             ← Shared layout (navbar, styles)
+    ├── home.html             ← Home page
+    ├── polling_unit.html     ← Question 1: Single polling unit results
+    ├── lga_results.html      ← Question 2: LGA summed results
+    └── add_result.html       ← Question 3: Add new result
+```
+
+---
+
+## Key Concepts Explained
+
+### What is a Route?
+In `app.py`, each `@app.route(...)` defines a URL page:
+- `/` → Home page
+- `/polling-unit` → Question 1
+- `/lga-results` → Question 2
+- `/add-result` → Question 3
+
+### What is a Chained Combo Box?
+When you select an LGA, the page reloads and shows only the Wards under that LGA.
+When you select a Ward, it shows only the Polling Units under that Ward.
+This is done by submitting the form on every `<select>` change using `onchange="this.form.submit()"`.
+
+### The KEY SQL Query (Question 2)
+```sql
+SELECT r.party_abbreviation, SUM(r.party_score) AS total_score
+FROM announced_pu_results r
+JOIN polling_unit pu ON r.polling_unit_uniqueid = pu.uniqueid
+WHERE pu.lga_id = [chosen LGA]
+GROUP BY r.party_abbreviation
+ORDER BY total_score DESC
+```
+This joins the results table with the polling_unit table, filters by LGA, then sums each party's votes.
+
+---
+
+## Troubleshooting
+
+| Problem | Solution |
+|---------|----------|
+| "No module named flask" | Run: `pip install flask` |
+| Can't connect to database | Check your password in DB_CONFIG |
+| "Access denied for user" | Make sure MySQL is running and credentials are correct |
+| Page not found | Make sure you're running `python app.py` first |

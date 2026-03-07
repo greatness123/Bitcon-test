@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Add New Result{% endblock %}
+
+{% block extra_style %}
+<style>
+  .chain-row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+  }
+  @media (max-width: 680px) {
+    .chain-row-3 { grid-template-columns: 1fr; }
+  }
+  .step-indicator {
+    display: flex;
+    gap: 0;
+    margin-bottom: 2rem;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+  }
+  .step {
+    flex: 1;
+    text-align: center;
+    padding: 0.6rem;
+    font-size: 0.78rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    background: var(--white);
+    color: var(--muted);
+    border-right: 1.5px solid var(--border);
+  }
+  .step:last-child { border-right: none; }
+  .step.done { background: var(--green); color: white; }
+  .step.active { background: var(--dark); color: var(--accent); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <span class="badge">Question 3</span>
+  <h1>Add Polling Unit Result</h1>
+  <p>Select a polling unit, then enter scores for all parties.</p>
+</div>
+
+<!-- STEP INDICATOR -->
+<div class="step-indicator">
+  <div class="step {% if selected_lga %}done{% else %}active{% endif %}">① Choose LGA</div>
+  <div class="step {% if selected_ward %}done{% elif selected_lga %}active{% endif %}">② Choose Ward</div>
+  <div class="step {% if selected_pu %}done{% elif selected_ward %}active{% endif %}">③ Choose Polling Unit</div>
+  <div class="step {% if selected_pu %}active{% endif %}">④ Enter Scores</div>
+</div>
+
+<!-- STEP 1–3: CHAINED SELECTION FORM -->
+<div class="card">
+  <div class="card-title">Step 1–3: Identify the Polling Unit</div>
+  <form method="POST" action="/add-result" id="select-form">
+    <!-- Hidden field to distinguish selection vs submission -->
+    <input type="hidden" name="action" value="select"/>
+    <div class="chain-row-3">
+      <div class="form-group" style="margin:0">
+        <label for="lga_id">Local Government (LGA)</label>
+        <select name="lga_id" id="lga_id" onchange="this.form.submit()">
+          <option value="">-- Select LGA --</option>
+          {% for lga in lgas %}
+            <option value="{{ lga.lga_id }}" {% if selected_lga == lga.lga_id|string %}selected{% endif %}>
+              {{ lga.lga_name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group" style="margin:0">
+        <label for="ward_id">Ward</label>
+        <select name="ward_id" id="ward_id" onchange="this.form.submit()" {% if not wards %}disabled{% endif %}>
+          <option value="">-- Select Ward --</option>
+          {% for ward in wards %}
+            <option value="{{ ward.ward_id }}" {% if selected_ward == ward.ward_id|string %}selected{% endif %}>
+              {{ ward.ward_name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group" style="margin:0">
+        <label for="polling_unit_uniqueid">Polling Unit</label>
+        <select name="polling_unit_uniqueid" id="polling_unit_uniqueid" onchange="this.form.submit()" {% if not polling_units %}disabled{% endif %}>
+          <option value="">-- Select Polling Unit --</option>
+          {% for pu in polling_units %}
+            <option value="{{ pu.uniqueid }}" {% if selected_pu == pu.uniqueid|string %}selected{% endif %}>
+              {{ pu.polling_unit_name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- STEP 4: ENTER SCORES (only shown if a polling unit is selected) -->
+{% if selected_pu and parties %}
+<div class="card">
+  <div class="card-title">Step 4: Enter Party Scores</div>
+  <p style="font-size:0.875rem;color:var(--muted);margin-bottom:1.5rem;">
+    Enter the number of votes each party received at this polling unit. Leave blank or enter 0 for parties with no votes.
+  </p>
+
+  <form method="POST" action="/add-result">
+    <!-- Carry forward the selections -->
+    <input type="hidden" name="action" value="save"/>
+    <input type="hidden" name="lga_id" value="{{ selected_lga }}"/>
+    <input type="hidden" name="ward_id" value="{{ selected_ward }}"/>
+    <input type="hidden" name="polling_unit_uniqueid" value="{{ selected_pu }}"/>
+
+    <div class="party-grid">
+      {% for party in parties %}
+        <div class="party-input-box">
+          <label>
+            <span class="party-tag">{{ party }}</span>
+          </label>
+          <input
+            type="number"
+            name="score_{{ party }}"
+            placeholder="0"
+            min="0"
+            value="0"
+          />
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="form-group" style="margin-top:1.5rem;">
+      <label for="entered_by">Recorded By (Your Name)</label>
+      <input type="text" name="entered_by" id="entered_by" placeholder="e.g. John Doe" value="Web User"/>
+    </div>
+
+    <div style="display:flex;gap:1rem;margin-top:1.5rem;flex-wrap:wrap;">
+      <button type="submit" class="btn btn-primary">💾 Save All Results</button>
+      <a href="/add-result" class="btn btn-outline">Start Over</a>
+    </div>
+  </form>
+</div>
+
+{% elif selected_ward %}
+  <div class="card">
+    <div class="empty-state">
+      <div class="icon">☝️</div>
+      <p>Please select a polling unit above to continue.</p>
+    </div>
+  </div>
+{% elif selected_lga %}
+  <div class="card">
+    <div class="empty-state">
+      <div class="icon">☝️</div>
+      <p>Please select a ward above to continue.</p>
+    </div>
+  </div>
+{% else %}
+  <div class="card">
+    <div class="empty-state">
+      <div class="icon">☝️</div>
+      <p>Start by selecting an LGA above.</p>
+    </div>
+  </div>
+{% endif %}
+
+{% endblock %}
